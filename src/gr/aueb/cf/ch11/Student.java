@@ -12,6 +12,7 @@ public class Student {
     private String lastname;
 
     public Student() {
+
     }
 
     public Student(int id, String firstname, String lastname) {
