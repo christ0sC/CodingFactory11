@@ -115,7 +115,7 @@ public class Account {
             balance -= amount;
             //audit trail: who, when, what, balance
         }catch (Exception e) {
-            System.err.printf("Withdrawal of %f failed. %s", amount, e.getMessage());
+            System.err.printf("Withdrawal of %f failed. %s\n", amount, e.getMessage());
             throw e;
         }
     }
