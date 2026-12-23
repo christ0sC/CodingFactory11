@@ -9,6 +9,7 @@ public class Account {
     private double balance;
 
     public Account() {
+
     }
 
     public Account(long id, String iban, String firstname, String lastname,
@@ -75,45 +76,47 @@ public class Account {
      * Deposits a positive amount to the account balance.
      * If the amount is negative, an exception is thrown.
      *
-     * @param amount        the amount to deposit
-     * @throws Exception    if the amount is negative
+     * @param amount        the amount to deposit.
+     * @throws NegativeAmountException    if the amount is negative.
      */
-    public void deposit(double amount) throws Exception {
+    public void deposit(double amount) throws NegativeAmountException {
         try {
-            if (amount < 0) {
-                throw new Exception("The amount must be positive");
+            if (amount <= 0) {
+                throw new NegativeAmountException("The amount must be positive.");
             }
             balance += amount;
-            //audit trail: who, when, what, balance
-        }catch (Exception e) {
-            System.err.printf("Negative amount %f is not allowed. %s", amount, e.getMessage());
+            // audit trail: who, when, what, balance
+        } catch (NegativeAmountException e) {
+            System.err.printf("Negative amount=%f is not allowed. %s", amount, e.getMessage());
             throw e;
         }
     }
 
     /**
-     * Withdraws a positive amount from the account balance if the tax number is valid.
-     * If the amount is negative, the tax number is invalid, or the balance is insufficient, an exception is thrown.
+     * Withdraws a positive amount from the account balance if the tax number matches.
+     * If the amount is negative, the tax number does not match, or there are insufficient funds, an exception is thrown.
      *
-     * @param amount    the amount to withdraw
-     * @param taxNumber the tax number of the account holder
-     * @throws Exception    if the amount is negative, the tax number is invalid, or the balance is insufficient
+     * @param amount        the amount to withdraw.
+     * @param taxNumber     the tax number for verification.
+     * @throws NegativeAmountException    if the amount is negative.
+     * @throws TaxNumberNotValidException if the tax number does not match.
+     * @throws InsufficientBalanceException if there are insufficient balance.
      */
-    public void withdraw(double amount, String taxNumber) throws Exception {
+    public void withdraw(double amount, String taxNumber) {
         try {
-            if (amount < 0) {
-                throw new Exception("The amount must be positive");
+            if (amount <= 0) {
+                throw new NegativeAmountException("The amount must be positive.");
             }
             if (!isTaxNumberValid(taxNumber)) {
-                throw new Exception("Invalid tax number");
+                throw new TaxNumberNotValidException("Tax number mismatch.");
             }
-            if (amount > balance) {
-                throw new Exception("Insufficient balance");
+            if (balance < amount) {
+                throw new InsufficientBalanceException("Insufficient balance.");
             }
             balance -= amount;
-            //audit trail: who, when, what, balance
-        }catch (Exception e) {
-            System.err.printf("Withdrawal of %f failed. %s\n", amount, e.getMessage());
+            // audit trail: who, when, what, balance
+        } catch (NegativeAmountException | TaxNumberNotValidException | InsufficientBalanceException e) {
+            System.err.printf("Withdrawal of amount=%f failed. %s\n", amount, e.getMessage());
             throw e;
         }
     }
@@ -121,7 +124,7 @@ public class Account {
     /**
      * Returns the current account balance.
      *
-     * @return  the current account balance.
+     * @return the current account balance.
      */
     public double getAccountBalance() {
         return balance;
@@ -129,7 +132,7 @@ public class Account {
 
     private boolean isTaxNumberValid(String taxNumber) {
 //        return this.taxNumber.equals(taxNumber);        // not null-safe
-//        return Objects.equals(this.taxNumber, taxNumber);  // null-safe
-        return this.taxNumber != null && this.taxNumber.equals(taxNumber);  // null-safe
+//        return Objects.equals(this.taxNumber, taxNumber);   // null-safe
+        return this.taxNumber != null && this.taxNumber.equals(taxNumber);   // null-safe
     }
 }
